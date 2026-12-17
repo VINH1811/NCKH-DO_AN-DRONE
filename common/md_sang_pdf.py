@@ -137,6 +137,17 @@ def chinh_docx(duong_dan: str) -> None:
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             pf.space_after = Pt(8)
             continue
+        if ten_style == "Source Code":           # khối lệnh: căn trái, font đơn cách
+            for r in p.runs:
+                r.font.name = "Consolas"
+                r.font.size = Pt(9.5)
+                rf = r._element.get_or_add_rPr().get_or_add_rFonts()
+                for a in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+                    rf.set(qn(a), "Consolas")
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            pf.line_spacing = 1.0
+            pf.space_after = Pt(6)
+            continue
         if ten_style == "Title":
             for r in p.runs:
                 dat_font(r, CO_MUC + 2, dam=True)
@@ -166,8 +177,11 @@ def chinh_docx(duong_dan: str) -> None:
         nxt = el.getnext()
         truoc_anh = (nxt is not None and nxt.tag == qn("w:p")
                      and "blip" in etree_str(nxt))
+        # câu dẫn kết thúc bằng dấu hai chấm cũng phải đi cùng thứ nó dẫn tới
+        cau_dan = (el.tag == qn("w:p")
+                   and "".join(el.itertext()).strip().endswith(":"))
         if el.tag == qn("w:p") and nxt is not None and (
-                nxt.tag == qn("w:tbl") or truoc_anh):
+                nxt.tag == qn("w:tbl") or truoc_anh or cau_dan):
             # vòng lặp đoạn ở trên đã ghi keepNext = 0, nên phải ghi đè chứ
             # không chỉ thêm khi chưa có
             pPr = el.get_or_add_pPr()
